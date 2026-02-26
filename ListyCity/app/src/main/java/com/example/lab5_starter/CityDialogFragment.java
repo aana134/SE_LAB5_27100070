@@ -5,6 +5,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 
 import androidx.annotation.NonNull;
@@ -17,6 +18,7 @@ public class CityDialogFragment extends DialogFragment {
     interface CityDialogListener {
         void updateCity(City city, String title, String year);
         void addCity(City city);
+        void deleteCity(City city);
     }
     private CityDialogListener listener;
 
@@ -46,6 +48,7 @@ public class CityDialogFragment extends DialogFragment {
         View view = getLayoutInflater().inflate(R.layout.fragment_city_details, null);
         EditText editMovieName = view.findViewById(R.id.edit_city_name);
         EditText editMovieYear = view.findViewById(R.id.edit_province);
+        Button deleteButton = view.findViewById(R.id.button_delete);
 
         String tag = getTag();
         Bundle bundle = getArguments();
@@ -56,16 +59,20 @@ public class CityDialogFragment extends DialogFragment {
             assert city != null;
             editMovieName.setText(city.getName());
             editMovieYear.setText(city.getProvince());
+
+            deleteButton.setVisibility(View.VISIBLE);
         }
         else {
-            city = null;}
+            city = null;
+            deleteButton.setVisibility(View.GONE);
+        }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        return builder
+        AlertDialog dialog = builder
                 .setView(view)
                 .setTitle("City Details")
                 .setNegativeButton("Cancel", null)
-                .setPositiveButton("Continue", (dialog, which) -> {
+                .setPositiveButton("Continue", (d, which) -> {
                     String title = editMovieName.getText().toString();
                     String year = editMovieYear.getText().toString();
                     if (Objects.equals(tag, "City Details")) {
@@ -75,5 +82,14 @@ public class CityDialogFragment extends DialogFragment {
                     }
                 })
                 .create();
+
+        deleteButton.setOnClickListener(v -> {
+            if (city != null) {
+                listener.deleteCity(city);
+                dialog.dismiss();
+            }
+        });
+
+        return dialog;
     }
 }
